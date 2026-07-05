@@ -1,236 +1,340 @@
-# 🤖 Multi-Agent GenAI Research Assistant
+# 🤖 CX Agentic AI Research Assistant
 
-## Project Overview
+A Multi-Agent AI Research Assistant built using **LangGraph**, **LangChain**, **Google Gemini**, **Tavily Search**, **PyMuPDF**, and **Streamlit**.
 
-This project is a Multi-Agent AI Research Assistant developed using **LangGraph**, **Google Gemini**, **Streamlit**, and **Tavily Search API**.
+The application demonstrates how multiple specialized AI agents collaborate to perform web research, analyze PDF documents, validate information across multiple sources, and generate an executive summary with confidence assessment.
 
-The application accepts a research query and an optional PDF document, then uses multiple specialized AI agents to collaboratively research, validate, and summarize information into a structured executive report.
+---
 
-The system demonstrates an Agentic AI workflow where each agent performs a single responsibility while sharing information through a centralized state.
+# Project Overview
+
+The Agentic AI Research Assistant is an intelligent multi-agent system designed to automate research by combining information from web search and user-uploaded PDF documents.
+
+Instead of relying on a single Large Language Model response, the system decomposes the problem into multiple specialized agents. Each agent performs one responsibility and passes its output through a shared LangGraph state.
+
+The application supports:
+
+* Web Research
+* PDF Analysis
+* Cross-Agent Validation
+* Hallucination Detection
+* Confidence Scoring
+* Executive Summary Generation
 
 ---
 
 # Features
 
-* Multi-Agent Architecture using LangGraph
-* Planner Agent for task decomposition
-* Research Agent with live web search
-* PDF Analysis Agent for document understanding
-* Validator Agent for cross-validation and hallucination reduction
-* Summary Agent for executive report generation
-* Shared State Management using LangGraph
-* Streamlit Web Interface
-* PDF Upload Support
-* Modular and Scalable Architecture
+* Multi-Agent workflow using LangGraph
+* Web search using Tavily Search API
+* PDF document analysis using PyMuPDF
+* Google Gemini LLM integration
+* Shared state management using LangGraph
+* Validation layer for conflict detection
+* Confidence scoring
+* Streamlit user interface
+* Modular architecture for scalability
 
 ---
 
-# Technology Stack
+# System Architecture
 
-* Python 3.12
-* LangGraph
-* LangChain
-* Google Gemini 2.5 Flash
-* Tavily Search API
-* Streamlit
-* PyMuPDF (fitz)
-* python-dotenv
+> **Insert Architecture Diagram Here**
 
----
-
-# Project Structure
+The workflow follows the sequence below:
 
 ```text
-CX Agentic AI
-│
-├── agents
-│   ├── planner.py
-│   ├── researcher.py
-│   ├── pdf_agent.py
-│   ├── validator.py
-│   └── summarizer.py
-│
-├── tools
-│   ├── search.py
-│   └── pdf_reader.py
-│
-├── app.py
-├── graph.py
-├── state.py
-├── requirements.txt
-├── .env.example
-└── README.md
+User
+   │
+   ▼
+Streamlit UI
+   │
+   ▼
+LangGraph Workflow
+   │
+   ▼
+Planner Agent
+   │
+   ▼
+Research Agent
+(Tavily Search)
+   │
+   ▼
+PDF Agent
+(PyMuPDF + Gemini)
+   │
+   ▼
+Validator Agent
+   │
+   ▼
+Summary Agent
+   │
+   ▼
+Executive Summary
+```
+
+Shared LangGraph State
+
+```
+ResearchState
+
+query
+pdf_path
+plan
+research_results
+pdf_insights
+validation_notes
+summary
 ```
 
 ---
 
 # Multi-Agent Workflow
 
-```text
-                User Query
-                     │
-                     ▼
-              Planner Agent
-                     │
-                     ▼
-             Research Agent
-                     │
-                     ▼
-               PDF Agent
-                     │
-                     ▼
-            Validator Agent
-                     │
-                     ▼
-            Summary Agent
-                     │
-                     ▼
-             Executive Summary
-```
-
----
-
-# Agent Responsibilities
+The workflow is orchestrated using LangGraph.
 
 ## Planner Agent
 
-Responsibilities:
+Responsibilities
 
-* Reads the user query.
-* Breaks the research problem into logical research steps.
-* Creates a structured research plan.
+* Reads user query
+* Creates research plan
+* Defines research direction
 
-Output:
+Output
 
-* Research Plan
+```
+plan
+```
 
 ---
 
 ## Research Agent
 
-Responsibilities:
+Responsibilities
 
-* Uses Tavily Search API.
-* Collects relevant information from the web.
-* Generates structured research findings.
+* Searches the web using Tavily
+* Formats search results
+* Uses Gemini to generate structured research
 
-Output:
+Output
 
-* Research Findings
+```
+research_results
+```
 
 ---
 
 ## PDF Agent
 
-Responsibilities:
+Responsibilities
 
-* Reads uploaded PDF documents.
-* Extracts text using PyMuPDF.
-* Uses Gemini to analyze the document.
-* Produces document insights.
+* Reads uploaded PDF
+* Extracts text using PyMuPDF
+* Uses Gemini to analyse document
+* Generates document insights
 
-Output:
+Output
 
-* PDF Insights
+```
+pdf_insights
+```
 
 ---
 
 ## Validator Agent
 
-Responsibilities:
+Responsibilities
 
-* Compares Research Agent output with PDF Agent output.
-* Identifies agreements and discrepancies.
-* Detects missing or conflicting information.
-* Produces an overall confidence level.
+* Compares Web Research
+* Compares PDF Analysis
+* Detects discrepancies
+* Detects agreements
+* Assigns confidence level
 
-Output:
+Output
 
-* Validation Report
+```
+validation_notes
+```
 
 ---
 
 ## Summary Agent
 
-Responsibilities:
+Responsibilities
 
-* Uses validated information from previous agents.
-* Generates a concise executive summary.
+* Reads validated outputs
+* Generates executive summary
+* Produces final report
 
-Output:
+Output
 
-* Final Executive Report
-
----
-
-# Shared State Management
-
-The project uses LangGraph's shared state to enable communication between agents.
-
-State Variables:
-
-* query
-* pdf_path
-* plan
-* research_results
-* pdf_insights
-* validation_notes
-* summary
-
-Each agent updates only the fields it owns while reading information produced by previous agents.
+```
+summary
+```
 
 ---
 
-# Tool Integration
+# Shared State
 
-## Tavily Search
+The agents communicate through a shared LangGraph state.
 
-Used by the Research Agent to retrieve real-time web information.
+```python
+ResearchState
 
-## PyMuPDF
+query
+pdf_path
+plan
+research_results
+pdf_insights
+validation_notes
+summary
+```
 
-Used by the PDF Agent to extract readable text from uploaded PDF documents.
+Each agent updates only the fields for which it is responsible.
 
----
-
-# Multimodal Capability
-
-The application supports PDF documents as a multimodal input.
-
-Workflow:
-
-1. User uploads a PDF.
-2. PDF is temporarily stored.
-3. PyMuPDF extracts document text.
-4. Gemini analyzes the extracted content.
-5. Insights are validated against web research.
-6. Validated information is included in the final executive summary.
+This architecture keeps the workflow modular and allows new agents to be added without modifying existing ones.
 
 ---
 
-# Evaluation & Guardrails
+# Technologies Used
 
-The system implements prompt-based guardrails and multi-agent validation.
+| Technology        | Purpose               |
+| ----------------- | --------------------- |
+| Python            | Programming Language  |
+| LangGraph         | Agent orchestration   |
+| LangChain         | Prompt orchestration  |
+| Google Gemini     | Large Language Model  |
+| Tavily Search API | Web search            |
+| PyMuPDF           | PDF extraction        |
+| Streamlit         | User Interface        |
+| dotenv            | Environment variables |
 
-## Hallucination Reduction
+---
 
-Each agent is instructed to:
+# Folder Structure
 
-* Use only the supplied information.
-* Do not invent facts.
+```text
+Agentic-AI-Research-Assistant/
+
+agents/
+    planner.py
+    researcher.py
+    pdf_agent.py
+    validator.py
+    summarizer.py
+
+tools/
+    search.py
+    pdf_reader.py
+
+graph.py
+state.py
+app.py
+
+requirements.txt
+README.md
+.env.example
+.gitignore
+```
+
+---
+
+# Installation
+
+Clone the repository
+
+```bash
+git clone https://github.com/rafiqkalebudde-png/Agentic-AI-Research-Assistant.git
+```
+
+Move into the project
+
+```bash
+cd Agentic-AI-Research-Assistant
+```
+
+Create virtual environment
+
+```bash
+uv venv
+```
+
+Activate environment
+
+macOS/Linux
+
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies
+
+```bash
+uv pip install -r requirements.txt
+```
+
+---
+
+# Environment Variables
+
+Create a `.env` file
+
+```
+GOOGLE_API_KEY=YOUR_GOOGLE_API_KEY
+TAVILY_API_KEY=YOUR_TAVILY_API_KEY
+```
+
+---
+
+# Run Application
+
+```bash
+streamlit run app.py
+```
+
+---
+
+# Multimodal Capability (Assessment Requirement)
+
+The system supports multimodal research by accepting both:
+
+* User research queries
+* PDF documents
+
+The PDF Agent extracts text from uploaded PDF files using PyMuPDF and analyses the extracted content using Google Gemini.
+
+The extracted document insights are combined with web research before validation.
+
+This enables the application to reason over multiple information sources rather than relying solely on internet search.
+
+---
+
+# Evaluation & Guardrails (Assessment Requirement)
+
+The project implements application-level guardrails to reduce hallucinations and improve response quality.
+
+## Prompt Guardrails
+
+Every agent is instructed to:
+
+* Use only supplied information
+* Avoid generating unsupported facts
+* Clearly indicate when information is unavailable
+
+## Cross-Agent Validation
 
 The Validator Agent compares:
 
-* Research Agent output
-* PDF Agent output
+* Web Research
+* PDF Analysis
 
-It identifies:
+Instead of trusting a single source, the validator identifies:
 
 * Agreements
 * Discrepancies
-* Missing Information
-
-This reduces the likelihood of unsupported information appearing in the final summary.
+* Missing information
 
 ## Confidence Scoring
 
@@ -240,19 +344,23 @@ The Validator Agent assigns an overall confidence level:
 * Medium
 * Low
 
-based on the consistency between multiple information sources.
+based on the consistency between multiple sources.
+
+## Hallucination Detection
+
+If conflicting information exists between sources, the Validator Agent highlights the conflict instead of allowing unsupported conclusions to propagate into the final report.
 
 ---
 
-# Production Considerations
+# Production Thinking (Assessment Requirement)
 
 ## Scalability
 
-The architecture is modular and built using independent agents.
+The application follows a modular LangGraph architecture.
 
-Additional agents such as Sentiment Analysis, Risk Analysis, or Compliance Agents can be added without modifying the existing workflow.
+Each agent is independent and can be replaced or extended without changing the entire workflow.
 
-Independent agents can also be executed in parallel to improve scalability.
+Future agents such as SQL Agents, RAG Agents, or Image Analysis Agents can be integrated with minimal modifications.
 
 ---
 
@@ -261,131 +369,86 @@ Independent agents can also be executed in parallel to improve scalability.
 Quality can be monitored through:
 
 * Validator Agent
-* Human review
-* Prompt versioning
-* Output evaluation
+* Confidence Scores
+* Logging
+* Manual review of Low Confidence responses
 
 ---
 
 ## Cost Optimization
 
-Potential production optimizations include:
+Cost is controlled by:
 
+* Using Gemini Flash
+* Performing a single web search per request
+* Processing PDFs only when uploaded
+* Modular execution of agents
+
+---
+
+## Latency
+
+Current workflow executes sequentially.
+
+Future improvements include:
+
+* Parallel execution of independent agents
 * Response caching
-* Smaller models for simple tasks
-* Eliminating duplicate API calls
-* Request batching
+* Streaming responses
+* Asynchronous execution
 
 ---
 
-## Latency Optimization
+# Customer Experience (CX) Business Application
 
-Latency can be improved through:
+The architecture can be applied across multiple Customer Experience (CX) scenarios.
 
-* Parallel agent execution
-* Cached search results
-* Asynchronous processing
-* Optimized prompt design
+Examples include:
 
----
+### Customer Complaints
 
-# Customer Experience (CX) Application
+Analyse complaint documents alongside industry information to generate validated summaries.
 
-This architecture can be applied to multiple Customer Experience scenarios.
+### Call Centre Analytics
 
-Example:
+Analyse call transcripts together with operational reports to identify recurring issues and improvement opportunities.
 
-Customer Complaint Investigation
+### Net Promoter Score (NPS)
 
-1. Customer uploads complaint document.
-2. Planner creates an investigation plan.
-3. Research Agent retrieves relevant external information.
-4. PDF Agent analyzes complaint documents.
-5. Validator compares all findings.
-6. Summary Agent generates an executive report.
+Combine customer feedback with industry benchmarks to produce executive insights and strategic recommendations.
 
-Business Benefits:
+### Customer Feedback Analysis
 
-* Faster complaint resolution
-* Reduced manual investigation
-* Improved response consistency
-* Better customer satisfaction
-* Faster management reporting
-
----
-
-# Installation
-
-Clone the repository:
-
-```bash
-git clone <repository_url>
-cd CX-Agentic-AI
-```
-
-Create a virtual environment:
-
-```bash
-uv venv
-source .venv/bin/activate
-```
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Create a `.env` file:
-
-```text
-GOOGLE_API_KEY=YOUR_GOOGLE_API_KEY
-TAVILY_API_KEY=YOUR_TAVILY_API_KEY
-```
-
-Run the application:
-
-```bash
-streamlit run app.py
-```
-
----
-
-# Sample Input
-
-Research Question:
-
-```
-How is AI transforming Customer Experience in Banking?
-```
-
-Optional PDF:
-
-```
-Customer Experience Report.pdf
-```
-
----
-
-# Sample Output
-
-* Research Plan
-* Web Research Findings
-* PDF Insights
-* Validation Report
-* Executive Summary
+Validate information across multiple sources before generating management reports.
 
 ---
 
 # Future Enhancements
 
+Future improvements include:
+
+* OCR support for scanned PDFs
 * Parallel LangGraph execution
-* Memory-enabled agents
-* Vector Database integration
-* Human-in-the-loop approval
-* Advanced guardrail frameworks
+* Human-in-the-loop validation
+* RAG using Vector Databases
+* Conversation Memory
 * Multi-document analysis
+* Image understanding
 * Dashboard analytics
+* Dedicated Guardrails Framework integration
+* Observability using LangSmith
+
+---
+
+# Sample Workflow
+
+1. User enters a research question.
+2. User optionally uploads a PDF.
+3. Planner Agent creates the research plan.
+4. Research Agent performs web search.
+5. PDF Agent analyses uploaded document.
+6. Validator Agent compares both outputs.
+7. Summary Agent generates the final executive report.
 
 ---
 
@@ -393,4 +456,4 @@ Customer Experience Report.pdf
 
 **Rafiq Ahmed Kalebudde**
 
-Multi-Agent GenAI Assessment Submission
+Built as part of an Agentic AI assessment demonstrating multi-agent orchestration, multimodal document analysis, validation workflows, and production-oriented AI system design.

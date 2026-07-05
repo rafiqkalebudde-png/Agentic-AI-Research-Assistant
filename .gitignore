@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 .streamlit/secrets.toml
 Test files/
+.DS_Store
