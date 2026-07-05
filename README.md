@@ -1,4 +1,4 @@
-# 🤖 CX Agentic AI Research Assistant
+# 🤖 Agentic AI Research Assistant
 
 A Multi-Agent AI Research Assistant built using **LangGraph**, **LangChain**, **Google Gemini**, **Tavily Search**, **PyMuPDF**, and **Streamlit**.
 
